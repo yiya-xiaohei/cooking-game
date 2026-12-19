@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小Y的忙碌餐廳</title>
+<meta name="description" content="客人一直來！照著食譜煮飯、準時上菜賺錢，90 秒內達成目標金額。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="小Y的忙碌餐廳">
+<meta property="og:description" content="客人一直來！照著食譜煮飯、準時上菜賺錢，90 秒內達成目標金額。">
+<meta property="og:url" content="https://yiya-xiaohei.github.io/cooking-game/">
+<meta property="og:image" content="https://yiya-xiaohei.github.io/cooking-game/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="小Y餐廳煮飯遊戲">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="小Y的忙碌餐廳">
+<meta name="twitter:description" content="客人一直來！照著食譜煮飯、準時上菜賺錢，90 秒內達成目標金額。">
+<meta name="twitter:image" content="https://yiya-xiaohei.github.io/cooking-game/og-image.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    min-height: 100vh; color: #4a2c2a; padding: 16px 12px 28px;
+    background: linear-gradient(165deg, #fff1f2 0%, #fff7e0 55%, #e7f8ef 100%);
+  }
+  .wrap { width: min(680px, 100%); margin: 0 auto; }
+  header { text-align: center; margin: 6px 0 14px; }
+  h1 { font-size: clamp(30px, 8vw, 44px); letter-spacing: .03em; }
+  .sub { color: #8a6560; margin-top: 6px; font-size: 15px; }
+  .hud {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px;
+  }
+  .hud div {
+    background: rgba(255,255,255,.9); border-radius: 18px; padding: 10px 4px;
+    text-align: center; box-shadow: 0 8px 22px rgba(150,80,70,.12);
+  }
+  .hud b { display: block; font-size: clamp(20px, 6vw, 28px); }
+  .hud span { font-size: 13px; font-weight: 800; color: #a07a73; }
+  .hud .urgent { color: #e11d48; animation: pulse .6s ease-in-out infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.12); } }
+  .goalbar { height: 14px; background: #f3d9d7; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+  .goalbar i { display: block; height: 100%; width: 0%; border-radius: 999px; transition: width .35s;
+    background: linear-gradient(90deg, #f9a8d4, #f43f5e, #f59e0b); }
+  .panel {
+    background: rgba(255,255,255,.92); border-radius: 26px; padding: 18px 16px;
+    box-shadow: 0 18px 44px rgba(150,80,70,.16); margin-bottom: 14px;
+  }
+  .panel h2 { font-size: 17px; margin-bottom: 12px; }
+  .customers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; min-height: 158px; }
+  .customer {
+    border: 3px solid #f6d8d5; background: #fffafa; border-radius: 20px; padding: 10px 6px;
+    text-align: center; cursor: pointer; font-family: inherit; color: inherit;
+    transition: transform .12s, border-color .12s, box-shadow .12s; position: relative;
+  }
+  .customer:hover { transform: translateY(-2px); }
+  .customer.selected { border-color: #f43f5e; box-shadow: 0 10px 24px rgba(244,63,94,.22); background: #fff1f2; }
+  .customer .face { font-size: 42px; line-height: 1.15; display: block; }
+  .customer .dish { font-size: 30px; display: block; }
+  .customer .dishname { font-weight: 900; font-size: 15px; }
+  .customer .price { font-size: 13px; font-weight: 800; color: #d97706; }
+  .patience { height: 9px; background: #f1e2e0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .patience i { display: block; height: 100%; background: #22c55e; border-radius: 999px; }
+  .patience i.low { background: #ef4444; }
+  .patience i.mid { background: #f59e0b; }
+  .empty {
+    border: 3px dashed #f0d5d2; border-radius: 20px; display: flex; align-items: center; justify-content: center;
+    color: #c49a94; font-weight: 800; min-height: 158px; text-align: center; padding: 10px;
+  }
+  .recipe { text-align: center; min-height: 96px; }
+  .recipe .now { font-size: clamp(20px, 6vw, 27px); font-weight: 900; }
+  .steps { display: flex; justify-content: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .step {
+    width: 74px; padding: 9px 2px 7px; border-radius: 16px; background: #fff7ed;
+    border: 2px solid #fed7aa; font-weight: 800; font-size: 14px;
+  }
+  .step .icon { display: block; font-size: 30px; line-height: 1.2; }
+  .step.done { background: #dcfce7; border-color: #22c55e; opacity: .75; }
+  .step.next { border-color: #f43f5e; box-shadow: 0 0 0 4px rgba(244,63,94,.15); animation: bob .7s ease-in-out infinite alternate; }
+  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+  .ingredients { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  button.ing {
+    border: 3px solid #f6d8d5; background: #fff; border-radius: 18px; padding: 10px 2px 8px;
+    cursor: pointer; font-family: inherit; color: inherit; font-weight: 800; font-size: 14px;
+    transition: transform .1s, border-color .1s, background .1s;
+  }
+  button.ing:hover:not(:disabled) { transform: translateY(-3px); border-color: #fb7185; background: #fff1f2; }
+  button.ing:active:not(:disabled) { transform: scale(.95); }
+  button.ing:disabled { opacity: .5; cursor: default; }
+  button.ing .icon { display: block; font-size: 34px; line-height: 1.2; }
+  .shake { animation: shake .35s ease-in-out; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+  .msg { text-align: center; min-height: 28px; font-weight: 900; font-size: 18px; margin-top: 12px; }
+  .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+  .btn {
+    border: none; cursor: pointer; font-family: inherit; font-weight: 900; font-size: 17px;
+    padding: 13px 28px; border-radius: 999px; color: #fff;
+    background: linear-gradient(90deg, #f43f5e, #fb7185); box-shadow: 0 12px 26px rgba(244,63,94,.3);
+  }
+  .btn.secondary { background: #4a2c2a; box-shadow: none; padding: 13px 22px; }
+  .btn:active { transform: scale(.97); }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(74,44,42,.45); display: none;
+    align-items: center; justify-content: center; padding: 18px; z-index: 10;
+  }
+  .overlay.show { display: flex; }
+  .modal { background: #fff; border-radius: 28px; padding: 30px 24px; width: min(440px, 100%); text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,.25); }
+  .modal .big { font-size: 58px; }
+  .modal h2 { font-size: 30px; margin: 8px 0; }
+  .modal p { color: #8a6560; line-height: 1.65; margin-bottom: 16px; }
+  .float {
+    position: fixed; font-weight: 900; font-size: 26px; color: #d97706; pointer-events: none; z-index: 20;
+    animation: floatup 1.1s ease-out forwards; text-shadow: 0 2px 0 #fff;
+  }
+  @keyframes floatup { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-70px); } }
+  footer { text-align: center; color: #b58d86; font-size: 13px; margin-top: 4px; }
+  @media (max-width: 480px) {
+    .ingredients { grid-template-columns: repeat(3, 1fr); }
+    .customer .face { font-size: 34px; }
+    .customer .dish { font-size: 25px; }
+    .step { width: 64px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎀 小Y的忙碌餐廳</h1>
+    <p class="sub">客人一直來！照食譜順序點食材煮飯，準時上菜賺錢，90 秒內賺到 $500。</p>
+  </header>
+
+  <section class="hud">
+    <div><b id="time">90</b><span>剩餘秒數</span></div>
+    <div><b id="money">$0</b><span>賺到的錢</span></div>
+    <div><b id="served">0</b><span>已上菜</span></div>
+    <div><b id="hearts">❤️❤️❤️</b><span>口碑</span></div>
+  </section>
+  <div class="goalbar" aria-label="目標進度"><i id="goalFill"></i></div>
+
+  <section class="panel">
+    <h2>🧑‍🤝‍🧑 客人來了（點客人選擇要先煮誰的）</h2>
+    <div class="customers" id="customers"></div>
+  </section>
+
+  <section class="panel">
+    <div class="recipe" id="recipe">
+      <div class="now">按「開始營業」迎接客人！</div>
+      <div class="steps"></div>
+    </div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <section class="panel">
+    <h2>🥕 食材區（照食譜順序點）</h2>
+    <div class="ingredients" id="ingredients"></div>
+  </section>
+
+  <div class="controls">
+    <button class="btn" id="startBtn">▶️ 開始營業</button>
+    <button class="btn secondary" id="pauseBtn" disabled>⏸️ 暫停</button>
+  </div>
+  <footer>小費看客人耐心：上菜越快，小費越多。點錯食材客人耐心 -2 秒，連擊也會中斷！</footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="big" id="endEmoji">🏆</div>
+    <h2 id="endTitle">營業結束</h2>
+    <p id="endText"></p>
+    <button class="btn" id="againBtn">🔁 再來一局</button>
+  </div>
+</div>
+
+<script>
+  const DISHES = [
+    { name: "漢堡", icon: "🍔", price: 45, recipe: ["bread", "beef", "lettuce"] },
+    { name: "拉麵", icon: "🍜", price: 50, recipe: ["soup", "noodle", "egg"] },
+    { name: "壽司", icon: "🍣", price: 55, recipe: ["rice", "salmon", "seaweed"] },
+    { name: "草莓蛋糕", icon: "🍰", price: 40, recipe: ["flour", "strawberry", "cream"] },
+    { name: "披薩", icon: "🍕", price: 50, recipe: ["dough", "cheese", "tomato"] },
+    { name: "咖哩飯", icon: "🍛", price: 45, recipe: ["rice", "chicken", "carrot"] },
+    { name: "沙拉", icon: "🥗", price: 35, recipe: ["lettuce", "tomato", "egg"] },
+    { name: "冰淇淋聖代", icon: "🍨", price: 40, recipe: ["cream", "strawberry", "chocolate"] }
+  ];
+  const ING = {
+    bread: ["🍞", "麵包"], beef: ["🥩", "牛肉"], lettuce: ["🥬", "生菜"],
+    soup: ["🍲", "湯底"], noodle: ["🍝", "麵條"], egg: ["🥚", "雞蛋"],
+    rice: ["🍚", "米飯"], salmon: ["🐟", "鮭魚"], seaweed: ["🌿", "海苔"],
+    flour: ["🌾", "麵粉"], strawberry: ["🍓", "草莓"], cream: ["🧁", "奶油"],
+    dough: ["🫓", "麵團"], cheese: ["🧀", "起司"], tomato: ["🍅", "番茄"],
+    chicken: ["🍗", "雞肉"], carrot: ["🥕", "紅蘿蔔"], chocolate: ["🍫", "巧克力"]
+  };
+  const FACES = ["🧑", "👩", "👨", "👵", "👴", "🧒", "👧", "👦", "🧕", "👱‍♀️"];
+  const GOAL = 500, SHIFT = 90;
+
+  let playing = false, paused = false, timeLeft = SHIFT, money = 0, served = 0, missed = 0;
+  let hearts = 3, combo = 0, bestCombo = 0, customers = [], selectedId = null, nextId = 1;
+  let spawnTimer = 0, lastTick = null, rafId = null;
+
+  const $ = id => document.getElementById(id);
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  // Build ingredient buttons
+  const ingBox = $("ingredients");
+  Object.entries(ING).forEach(([key, [icon, label]]) => {
+    const b = document.createElement("button");
+    b.className = "ing"; b.dataset.key = key; b.disabled = true;
+    b.innerHTML = `<span class="icon">${icon}</span>${label}`;
+    b.addEventListener("click", () => pickIngredient(key, b));
+    ingBox.appendChild(b);
+  });
+  const ingButtons = [...ingBox.children];
+
+  function setIngEnabled(on) { ingButtons.forEach(b => b.disabled = !on); }
+
+  function spawnCustomer() {
+    if (customers.length >= 3) return;
+    const dish = DISHES[Math.floor(Math.random() * DISHES.length)];
+    const patienceMax = Math.max(13, rand(19, 25) - (SHIFT - timeLeft) * 0.06);
+    customers.push({
+      id: nextId++, dish, face: FACES[Math.floor(Math.random() * FACES.length)],
+      patience: patienceMax, patienceMax, step: 0
+    });
+    if (selectedId === null) selectedId = customers[customers.length - 1].id;
+    render();
+  }
+
+  function selected() { return customers.find(c => c.id === selectedId) || customers[0] || null; }
+
+  function render() {
+    $("time").textContent = Math.ceil(timeLeft);
+    $("time").className = timeLeft <= 10 && playing ? "urgent" : "";
+    $("money").textContent = "$" + money;
+    $("served").textContent = served;
+    $("hearts").textContent = "❤️".repeat(Math.max(0, hearts)) + "🖤".repeat(3 - Math.max(0, hearts));
+    $("goalFill").style.width = Math.min(100, money / GOAL * 100) + "%";
+
+    const box = $("customers");
+    box.innerHTML = "";
+    for (let i = 0; i < 3; i++) {
+      const c = customers[i];
+      if (!c) {
+        const d = document.createElement("div");
+        d.className = "empty"; d.textContent = playing ? "等客人…" : "尚未營業";
+        box.appendChild(d); continue;
+      }
+      const pct = Math.max(0, c.patience / c.patienceMax * 100);
+      const cls = pct < 30 ? "low" : pct < 55 ? "mid" : "";
+      const b = document.createElement("button");
+      b.className = "customer" + (selected() && selected().id === c.id ? " selected" : "");
+      b.innerHTML = `<span class="face">${c.face}</span>
+        <span class="dish">${c.dish.icon}</span>
+        <span class="dishname">${c.dish.name}</span><br>
+        <span class="price">$${c.dish.price} + 小費</span>
+        <div class="patience"><i class="${cls}" style="width:${pct}%"></i></div>`;
+      b.addEventListener("click", () => { selectedId = c.id; render(); });
+      box.appendChild(b);
+    }
+
+    const c = selected();
+    const recipe = $("recipe");
+    if (!playing) {
+      recipe.innerHTML = `<div class="now">按「開始營業」迎接客人！</div><div class="steps"></div>`;
+    } else if (!c) {
+      recipe.innerHTML = `<div class="now">🍳 等下一位客人…</div><div class="steps"></div>`;
+    } else {
+      const steps = c.dish.recipe.map((key, i) => {
+        const state = i < c.step ? "done" : i === c.step ? "next" : "";
+        return `<div class="step ${state}"><span class="icon">${ING[key][0]}</span>${ING[key][1]}${i < c.step ? " ✓" : ""}</div>`;
+      }).join("");
+      recipe.innerHTML = `<div class="now">${c.dish.icon} 正在煮：${c.dish.name}</div><div class="steps">${steps}</div>`;
+    }
+  }
+
+  function floatText(text, x, y) {
+    const el = document.createElement("div");
+    el.className = "float"; el.textContent = text;
+    el.style.left = x + "px"; el.style.top = y + "px";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1150);
+  }
+
+  function pickIngredient(key, btn) {
+    if (!playing || paused) return;
+    const c = selected();
+    if (!c) return;
+    const need = c.dish.recipe[c.step];
+    if (key === need) {
+      c.step++;
+      beep(660 + c.step * 120, 0.07);
+      if (c.step >= c.dish.recipe.length) serve(c, btn);
+      else { $("msg").textContent = "👍 對了，繼續！"; render(); }
+    } else {
+      combo = 0;
+      c.patience = Math.max(0.5, c.patience - 2);
+      btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake");
+      $("msg").textContent = `❌ 不是${ING[key][1]}！要先放${ING[need][1]}，客人耐心 -2 秒`;
+      beep(180, 0.15);
+      render();
+    }
+  }
+
+  function serve(c, btn) {
+    const tip = Math.round(20 * Math.max(0, c.patience / c.patienceMax));
+    const comboBonus = combo >= 2 ? 10 : 0;
+    const earn = c.dish.price + tip + comboBonus;
+    money += earn; served++; combo++; bestCombo = Math.max(bestCombo, combo);
+    customers = customers.filter(x => x.id !== c.id);
+    selectedId = customers.length ? customers[0].id : null;
+    $("msg").textContent = `🎉 上菜成功！${c.dish.icon} 賺了 $${earn}（小費 $${tip}${comboBonus ? " + 連擊獎金 $10" : ""}）${combo >= 2 ? ` 🔥${combo}連擊` : ""}`;
+    const r = btn.getBoundingClientRect();
+    floatText("+$" + earn, r.left + r.width / 2 - 30, r.top - 10);
+    beep(880, 0.1); setTimeout(() => beep(1175, 0.14), 90);
+    if (customers.length === 0) spawnTimer = Math.min(spawnTimer, 0.8);
+    render();
+  }
+
+  function customerLeaves(c) {
+    customers = customers.filter(x => x.id !== c.id);
+    if (selectedId === c.id) selectedId = customers.length ? customers[0].id : null;
+    missed++; hearts--; combo = 0;
+    $("msg").textContent = `😡 客人等太久走了！口碑 -1（剩 ${Math.max(0, hearts)}）`;
+    beep(220, 0.25);
+    render();
+    if (hearts <= 0) endGame(false, "口碑歸零，客人都不來了…");
+  }
+
+  function tick(ts) {
+    if (!playing) return;
+    if (lastTick === null) lastTick = ts;
+    const dt = Math.min(0.1, (ts - lastTick) / 1000);
+    lastTick = ts;
+    if (!paused) {
+      timeLeft -= dt;
+      spawnTimer -= dt;
+      const elapsed = SHIFT - timeLeft;
+      if (spawnTimer <= 0) {
+        spawnCustomer();
+        spawnTimer = Math.max(2.6, rand(4.2, 6.5) - elapsed * 0.035);
+      }
+      [...customers].forEach(c => {
+        c.patience -= dt;
+        if (c.patience <= 0 && playing) customerLeaves(c);
+      });
+      if (timeLeft <= 0) { timeLeft = 0; render(); endGame(money >= GOAL); return; }
+      render();
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startGame() {
+    playing = true; paused = false; timeLeft = SHIFT; money = 0; served = 0; missed = 0;
+    hearts = 3; combo = 0; bestCombo = 0; customers = []; selectedId = null; spawnTimer = 0;
+    $("msg").textContent = "🔔 開門營業！客人來了！";
+    $("overlay").classList.remove("show");
+    $("startBtn").textContent = "🔁 重新開始";
+    $("pauseBtn").disabled = false; $("pauseBtn").textContent = "⏸️ 暫停";
+    setIngEnabled(true);
+    spawnCustomer(); spawnCustomer();
+    lastTick = null;
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tick);
+    render();
+  }
+
+  function endGame(won, reason) {
+    if (!playing) return;
+    playing = false; paused = false;
+    cancelAnimationFrame(rafId);
+    setIngEnabled(false);
+    $("pauseBtn").disabled = true;
+    const stars = money >= 650 ? "⭐⭐⭐" : money >= GOAL ? "⭐⭐" : money >= 300 ? "⭐" : "";
+    $("endEmoji").textContent = won ? "🏆" : "🍽️";
+    $("endTitle").textContent = won ? "達成目標，餐廳大成功！" : "營業結束";
+    $("endText").innerHTML =
+      `${reason ? reason + "<br>" : ""}總收入 <b>$${money}</b> / 目標 $${GOAL} ${stars}<br>` +
+      `成功上菜 ${served} 位客人，${missed} 位客人等太久離開，最高 ${bestCombo} 連擊。` +
+      (won ? "<br>小Y主廚太厲害了！🎀" : "<br>再試一次，上菜快一點小費更多喔！");
+    $("overlay").classList.add("show");
+    render();
+  }
+
+  let audioCtx = null;
+  function beep(freq, dur) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = freq; o.type = "sine";
+      g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (e) { /* no sound */ }
+  }
+
+  $("startBtn").addEventListener("click", startGame);
+  $("againBtn").addEventListener("click", startGame);
+  $("pauseBtn").addEventListener("click", () => {
+    if (!playing) return;
+    paused = !paused;
+    $("pauseBtn").textContent = paused ? "▶️ 繼續" : "⏸️ 暫停";
+    $("msg").textContent = paused ? "⏸️ 休息一下，客人耐心暫停中" : "🔔 繼續營業！";
+    setIngEnabled(!paused);
+  });
+
+  render();
+</script>
+</body>
+</html>
